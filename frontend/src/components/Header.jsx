@@ -79,9 +79,7 @@ export default function Header() {
         <div className={`mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 transition-[height] duration-300 sm:px-6 ${compact ? 'h-14' : 'h-[4.5rem]'}`}>
           {/* brand */}
           <Link to="/" className="group flex items-center gap-2.5" aria-label="SmartSeat home">
-            <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15 transition-transform duration-300 group-hover:-rotate-6">
-              <Logo className="h-7 w-7" />
-            </span>
+            <Logo className={`transition-[width,height] duration-300 ${compact ? 'h-8 w-8' : 'h-10 w-10'}`} />
             <span className="leading-none">
               <span className="type-sign block text-lg font-extrabold tracking-tight">SmartSeat</span>
               <span className={`block overflow-hidden text-[11px] text-white/65 transition-all duration-300 ${compact ? 'max-h-0 opacity-0' : 'mt-0.5 max-h-4 opacity-100'}`}>

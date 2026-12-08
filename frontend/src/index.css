@@ -194,3 +194,43 @@
   20%, 60% { box-shadow: 0 0 0 4px rgba(242, 194, 48, 0.95); }
 }
 .seat-flash { animation: seat-flash 1.2s ease-in-out 2; }
+
+/* ---- SmartSeat logo (components/Logo.jsx) ---- */
+.ss-logo { overflow: visible; }
+.ss-logo-tile {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.45s ease;
+  filter: drop-shadow(0 2px 3px rgba(6, 42, 25, 0.35));
+}
+.ss-logo:hover .ss-logo-tile,
+.group:hover .ss-logo-tile {
+  transform: translateY(-1.5px) rotate(-4deg) scale(1.06);
+  filter: drop-shadow(0 6px 8px rgba(6, 42, 25, 0.45));
+}
+.ss-logo-bus, .ss-logo-sheen, .ss-logo-glow { transform-box: fill-box; transform-origin: center; }
+.ss-logo-sheen { transform: translateX(0); opacity: 0; }
+
+.ss-logo--live .ss-logo-road { animation: logo-road 0.9s linear infinite; }
+.ss-logo--live .ss-logo-bus { animation: logo-idle 2.6s ease-in-out infinite; }
+.ss-logo--live .ss-logo-glow { animation: logo-glow 2.6s ease-in-out infinite; }
+.ss-logo--live .ss-logo-led { animation: led-pulse 1.8s steps(2) infinite; }
+.ss-logo:hover .ss-logo-sheen,
+.group:hover .ss-logo-sheen { animation: logo-sheen 0.9s ease-out; }
+.ss-logo--live:hover .ss-logo-road,
+.group:hover .ss-logo--live .ss-logo-road { animation-duration: 0.35s; }
+
+@keyframes logo-road { to { stroke-dashoffset: 10; } }
+@keyframes logo-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-0.6px); }
+}
+@keyframes logo-glow {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.15); }
+}
+@keyframes logo-sheen {
+  0% { transform: translateX(0); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(95px); opacity: 0; }
+}

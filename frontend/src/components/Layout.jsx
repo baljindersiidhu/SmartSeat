@@ -41,8 +41,8 @@ function Footer({ user }) {
     <footer className="bg-asphalt text-white/80">
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Link to="/" className="flex items-center gap-2.5 text-white">
-            <Logo className="h-9 w-9" />
+          <Link to="/" className="group flex items-center gap-2.5 text-white">
+            <Logo className="h-10 w-10" />
             <span className="type-sign text-lg font-bold">SmartSeat</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed">
