@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/*
+ * SmartSeat design tokens — Indian national-highway vernacular.
+ * Signage green, milestone yellow, asphalt, and a cool roadside white.
+ */
+@theme {
+  --font-sans: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+  --color-sign: #0F5E3C;        /* NH direction-sign green */
+  --color-sign-dark: #0A4329;
+  --color-sign-soft: #E3F0E8;
+  --color-milestone: #F2C230;   /* milestone cap yellow */
+  --color-milestone-soft: #FDF3CF;
+  --color-asphalt: #22272E;     /* text, booked seats */
+  --color-gravel: #6B7480;      /* secondary text */
+  --color-kerb: #DCE1DE;        /* borders */
+  --color-road: #F5F7F6;        /* page background */
+  --color-signal: #C8372D;      /* errors, cancel */
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    letter-spacing: -0.003em;
+    color: var(--color-asphalt);
+    background: var(--color-road);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-milestone);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Expanded width reads like road signage; used for headings only. */
+/* Headings: tight, heavy, newspaper-grade. */
+@utility type-sign {
+  letter-spacing: -0.025em;
+  font-feature-settings: "tnum" 0;
+}
+/* Times, fares and counts line up in columns. */
+@utility nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-primary {
+  @apply btn bg-sign text-white hover:bg-sign-dark;
+}
+@utility btn-accent {
+  @apply btn bg-milestone text-asphalt hover:brightness-95;
+}
+@utility btn-ghost {
+  @apply btn border border-kerb bg-white text-asphalt hover:border-gravel;
+}
+@utility btn-danger {
+  @apply btn border border-signal/30 bg-white text-signal hover:bg-signal hover:text-white;
+}
+
+@utility field {
+  @apply w-full rounded-lg border border-kerb bg-white px-3 py-2.5 text-sm text-asphalt outline-none transition-colors placeholder:text-gravel/70 focus:border-sign;
+}
+@utility label {
+  @apply mb-1.5 block text-sm font-medium text-gravel;
+}
+@utility panel {
+  @apply rounded-xl border border-kerb bg-white;
+}
+
+/* Partially available seats: milestone hatch. */
+@utility hatch {
+  background-image: repeating-linear-gradient(135deg, var(--color-milestone-soft) 0 5px, #fff 5px 10px);
+}
+
+@keyframes strip-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.strip-fill {
+  transform-origin: left;
+  animation: strip-fill 700ms cubic-bezier(.2,.7,.2,1) both;
+}
+
+/* ---------- scene motion (disabled automatically by prefers-reduced-motion above) ---------- */
+@keyframes road-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-220px); }
+}
+.road-scroll { animation: road-scroll 1.6s linear infinite; }
+
+@keyframes wheel-spin { to { transform: rotate(360deg); } }
+.wheel-spin { animation: wheel-spin 0.6s linear infinite; transform-box: fill-box; transform-origin: center; }
+
+@keyframes bus-bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -2px; }
+}
+.bus-bob { animation: bus-bob 0.9s ease-in-out infinite; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 700ms cubic-bezier(.2,.7,.2,1) both; }
+
+/* ticket notches */
+.ticket-notch {
+  background:
+    radial-gradient(circle at 0 50%, var(--color-road) 12px, transparent 12.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, var(--color-road) 12px, transparent 12.5px) right / 51% 100% no-repeat;
+}
+
+@keyframes seat-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.12); }
+  100% { transform: scale(1); }
+}
+.seat-pop { animation: seat-pop 260ms ease-out; }
+
+/* ---------- motion system ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 700ms cubic-bezier(.2,.7,.2,1), transform 700ms cubic-bezier(.2,.7,.2,1);
+  transition-delay: var(--d, 0ms);
+}
+.reveal.in { opacity: 1; transform: none; }
+
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in { animation: page-in 380ms cubic-bezier(.2,.7,.2,1) both; }
+
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton {
+  background: linear-gradient(90deg, #fff 0%, #EEF1EF 40%, #fff 80%) 0 0 / 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* split-flap departure board */
+@keyframes flap {
+  0% { transform: perspective(300px) rotateX(-95deg); opacity: 0; }
+  60% { transform: perspective(300px) rotateX(12deg); opacity: 1; }
+  100% { transform: perspective(300px) rotateX(0); opacity: 1; }
+}
+.flap { display: inline-block; animation: flap 520ms cubic-bezier(.2,.7,.2,1) both; transform-origin: 50% 0; }
+
+@keyframes led-pulse { 50% { opacity: 0.35; } }
+.led-pulse { animation: led-pulse 1.2s ease-in-out infinite; }
+
+/* stop-strip "drive" on the seat page */
+.route-bus { transition: left 2600ms cubic-bezier(.45,.05,.25,1); }
+
+/* ---------- payment ---------- */
+@keyframes sheet-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+.sheet-in { animation: sheet-in 360ms cubic-bezier(.2,.7,.2,1) both; }
+
+.card-tilt { transition: transform 500ms cubic-bezier(.2,.7,.2,1); transform: perspective(800px) rotateY(-8deg) rotateX(4deg); }
+.card-tilt:hover { transform: perspective(800px) rotateY(0) rotateX(0) scale(1.02); }
+
+@keyframes confetti-fall {
+  0% { transform: translate3d(0, 0, 0) rotate(0); opacity: 1; }
+  100% { transform: translate3d(var(--drift), 620px, 0) rotate(var(--rot)); opacity: 0; }
+}
+.confetti { animation: confetti-fall 2s cubic-bezier(.25,.6,.4,1) both; }
+
+.draw-circle { stroke-dasharray: 227; stroke-dashoffset: 227; animation: draw 600ms ease-out forwards; transform: rotate(-90deg); transform-origin: center; }
+.draw-check { stroke-dasharray: 50; stroke-dashoffset: 50; animation: draw 400ms 450ms ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+@keyframes ticket-rise {
+  from { opacity: 0; transform: translateY(40px) rotate(-1.5deg); }
+  to { opacity: 1; transform: none; }
+}
+.ticket-rise { animation: ticket-rise 700ms 500ms cubic-bezier(.2,.7,.2,1) both; }
+
+/* a seat that another passenger just changed */
+@keyframes seat-flash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 194, 48, 0); }
+  20%, 60% { box-shadow: 0 0 0 4px rgba(242, 194, 48, 0.95); }
+}
+.seat-flash { animation: seat-flash 1.2s ease-in-out 2; }

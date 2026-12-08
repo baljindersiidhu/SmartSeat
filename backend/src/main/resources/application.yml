@@ -1,0 +1,91 @@
+spring:
+  application:
+    name: smartseat
+  profiles:
+    # "dev" = in-memory H2 (runs with zero setup). Use "postgres" for PostgreSQL.
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: false
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+  # SMTP server used for e-tickets (only when app.mail.enabled=true).
+  # Gmail: host smtp.gmail.com, port 587, your address, and an App Password (not your normal password).
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+
+server:
+  port: ${PORT:8080}
+
+app:
+  jwt:
+    # Base64-encoded 256-bit key. Override in production with JWT_SECRET.
+    secret: ${JWT_SECRET:c21hcnRzZWF0LXN1cGVyLXNlY3JldC1rZXktY2hhbmdlLW1lLWluLXByb2R1Y3Rpb24tMjAyNg==}
+    expiration-minutes: ${JWT_EXPIRATION_MINUTES:1440}
+  booking:
+    hold-minutes: ${HOLD_MINUTES:10}
+    min-fare: 50
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  payment:
+    # "mock" works offline. Set to "razorpay" and provide test keys to use Razorpay.
+    provider: ${PAYMENT_PROVIDER:mock}
+    razorpay:
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+  seed:
+    enabled: ${SEED_DATA:true}
+  timetable:
+    # daily services are kept bookable this many days ahead (see TimetableRoller)
+    days-ahead: 7
+  mail:
+    # false = emails are written to the log instead of being sent (handy in development)
+    enabled: ${MAIL_ENABLED:false}
+    from: ${MAIL_FROM:SmartSeat <no-reply@smartseat.in>}
+  uploads:
+    # where operator-uploaded bus photos are stored
+    dir: ${UPLOADS_DIR:uploads}
+  # used for links inside emails
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  datasource:
+    url: jdbc:h2:mem:smartseat;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=15000
+    username: sa
+    password:
+
+---
+spring:
+  config:
+    activate:
+      on-profile: postgres
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/smartseat}
+    username: ${DB_USERNAME:smartseat}
+    password: ${DB_PASSWORD:smartseat}

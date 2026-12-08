@@ -1,0 +1,41 @@
+name: Load test
+
+# Run by hand from the Actions tab: "Load test" -> "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      users:
+        description: Passengers racing for one seat
+        default: '200'
+
+jobs:
+  race:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: smartseat
+          POSTGRES_USER: smartseat
+          POSTGRES_PASSWORD: smartseat
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U smartseat" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Build backend
+        run: mvn -B -q -DskipTests package
+        working-directory: backend
+      - name: Start backend on PostgreSQL
+        run: |
+          SPRING_PROFILES_ACTIVE=postgres java -jar backend/target/smartseat-backend-1.0.0.jar > backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:8080/api/stops > /dev/null && exit 0; sleep 2; done
+          cat backend.log; exit 1
+      - uses: grafana/setup-k6-action@v1
+      - name: Race for one seat
+        run: k6 run -e USERS=${{ github.event.inputs.users }} loadtest/race.js

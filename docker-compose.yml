@@ -1,0 +1,62 @@
+# Runs the whole stack: PostgreSQL + Spring Boot + React (nginx).
+# Start:  docker compose up --build      Open: http://localhost:3000
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: smartseat
+      POSTGRES_USER: smartseat
+      POSTGRES_PASSWORD: smartseat
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U smartseat"]
+      interval: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_URL: jdbc:postgresql://db:5432/smartseat
+      DB_USERNAME: smartseat
+      DB_PASSWORD: smartseat
+      CORS_ORIGINS: http://localhost:3000
+      PAYMENT_PROVIDER: mock
+      # e-tickets go to the Mailpit test inbox at http://localhost:8025
+      MAIL_ENABLED: "true"
+      MAIL_HOST: mailpit
+      MAIL_PORT: 1025
+      MAIL_SMTP_AUTH: "false"
+      MAIL_STARTTLS: "false"
+      FRONTEND_URL: http://localhost:3000
+      UPLOADS_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Catches every email the backend sends. Inbox UI: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+      - "1025:1025"
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  uploads:
