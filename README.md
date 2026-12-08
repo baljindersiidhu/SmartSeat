@@ -34,6 +34,13 @@ docker compose up --build
 ```
 Open **http://localhost:3000**.
 
+### Option C: deploy (Render + Neon, free)
+1. **Neon:** create a project and copy its connection details. Set `DB_URL` to `jdbc:postgresql://<host>/<database>?sslmode=require` (the host is the part after `@` in Neon's connection string) and put the user and password in `DB_USERNAME` and `DB_PASSWORD`.
+2. **Render:** go to `New → Blueprint`, pick this repo, and Render reads `render.yaml`. Paste the three DB values when it asks.
+3. If Render added a suffix to either service URL, update `CORS_ORIGINS`/`FRONTEND_URL` on `smartseat-api` and `VITE_API_URL` on `smartseat-app`, then redeploy.
+
+Free Render services sleep after 15 minutes without traffic, so the first request after that takes about a minute. Uploaded bus photos are lost on every restart because the free filesystem is ephemeral.
+
 ### Demo accounts (created on first start)
 
 | Role | Email | Password |

@@ -1,0 +1,66 @@
+# Render Blueprint: deploys the Spring Boot API (Docker) and the React app (static site).
+# The database lives on Neon (free Postgres that does not expire); paste its details
+# when Render asks for DB_URL, DB_USERNAME and DB_PASSWORD.
+#
+# If Render gives either service a different URL than the ones below (it adds a suffix
+# when a name is taken), update CORS_ORIGINS / FRONTEND_URL on the API and VITE_API_URL
+# on the frontend, then redeploy both.
+services:
+  - type: web
+    name: smartseat-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    healthCheckPath: /api/stops
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      # jdbc:postgresql://<neon-host>/neondb?sslmode=require
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      # Render generates a random base64 256-bit key, which is what the JWT signer expects
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://smartseat-app.onrender.com
+      - key: FRONTEND_URL
+        value: https://smartseat-app.onrender.com
+      - key: PAYMENT_PROVIDER
+        value: mock
+      - key: MAIL_ENABLED
+        value: "false"
+      - key: SEED_DATA
+        value: "true"
+      # Neon's free tier is small: keep the connection pool modest
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE
+        value: "5"
+      # Free instances have 512 MB RAM: cap the heap and favour fast startup
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1
+
+  - type: web
+    name: smartseat-app
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      - key: VITE_API_URL
+        value: https://smartseat-api.onrender.com
+    routes:
+      # React Router: every path serves the app
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
