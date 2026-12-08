@@ -63,6 +63,7 @@ public class BookingService {
      */
     @Transactional
     public BookingResponse hold(Long userId, HoldRequest req) {
+        rejectIfAlreadyTaken(req);
         Trip trip = tripRepository.findByIdForUpdate(req.tripId()).orElseThrow(() -> ApiException.notFound("Trip"));
         if (trip.getStatus() != TripStatus.SCHEDULED) {
             throw ApiException.badRequest("This trip is no longer open for booking");
@@ -273,6 +274,42 @@ public class BookingService {
                 StopResponse.from(to.getStop()), trip.timeAt(b.getFromSeq()), trip.timeAt(b.getToSeq()),
                 to.getDistanceKm() - from.getDistanceKm(), b.getTotalAmount(), b.getHoldExpiresAt(),
                 b.getCreatedAt(), b.getConfirmedAt(), b.getContactPhone(), seatChange, passengers);
+    }
+
+    /**
+     * Fast path for seat races. When hundreds of people press "Hold" on the same seat, all but one will
+     * lose. Without this, each loser queues for the trip's row lock just to be told the seat is gone,
+     * one after another. Here a plain read (no lock) turns most of them away at once.
+     *
+     * <p>It can only reject, never approve: a request that passes still gets the authoritative check
+     * under the lock in {@link #hold}. A stale read just means that check does the work instead.</p>
+     */
+    private void rejectIfAlreadyTaken(HoldRequest req) {
+        Trip trip = tripRepository.findById(req.tripId()).orElse(null);
+        if (trip == null || trip.getStatus() != TripStatus.SCHEDULED) {
+            return; // the locked path reports these properly
+        }
+        int[] range;
+        try {
+            range = tripService.resolveRange(trip, req.fromStopId(), req.toStopId());
+        } catch (ApiException e) {
+            return;
+        }
+        Map<Long, Seat> seats = trip.getBus().getSeats().stream()
+                .collect(Collectors.toMap(Seat::getId, Function.identity()));
+        SegmentAllocationEngine engine = tripService.buildEngine(trip, legRepository.findActiveLegs(trip.getId(), Instant.now()));
+        for (PassengerRequest pr : req.passengers()) {
+            if (pr.seatId() == null || (pr.legs() != null && !pr.legs().isEmpty())) {
+                continue; // seat-change plans go straight to the full check
+            }
+            Seat seat = seats.get(pr.seatId());
+            if (seat != null && !engine.isFree(seat.getId(), range[0], range[1])) {
+                Route route = trip.getRoute();
+                throw ApiException.conflict("Seat " + seat.getSeatNumber() + " was just booked for part of "
+                        + route.stopAt(range[0]).getStop().getName() + " → "
+                        + route.stopAt(range[1]).getStop().getName() + ". Please pick another seat.");
+            }
+        }
     }
 
     private String newPnr() {
