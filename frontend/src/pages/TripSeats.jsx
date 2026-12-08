@@ -128,10 +128,13 @@ export default function TripSeats() {
   const ready = plan ? true : selected.length === pax
   const total = map ? Number(map.farePerPassenger) * pax : 0
 
+  const goToLogin = () =>
+    navigate('/login', { state: { from: window.location.pathname + window.location.search } })
+
   const submit = async (e) => {
     e.preventDefault()
     if (!user) {
-      navigate('/login', { state: { from: window.location.pathname + window.location.search } })
+      goToLogin()
       return
     }
     if (user.role !== 'PASSENGER') {
@@ -357,9 +360,16 @@ export default function TripSeats() {
               <span className="font-semibold">Total</span>
               <span className="type-sign text-2xl font-bold">{money(total)}</span>
             </div>
-            <button type="submit" disabled={submitting || (user && !ready)} className="btn-accent mt-4 w-full py-3 text-base">
-              {submitting ? 'Holding your seats' : user ? 'Hold seats and pay' : 'Log in to book'}
-            </button>
+            {user ? (
+              <button type="submit" disabled={submitting || !ready} className="btn-accent mt-4 w-full py-3 text-base">
+                {submitting ? 'Holding your seats' : 'Hold seats and pay'}
+              </button>
+            ) : (
+              // a plain button, not a submit: logging in shouldn't make you fill in traveller details first
+              <button type="button" onClick={goToLogin} className="btn-accent mt-4 w-full py-3 text-base">
+                Log in to book
+              </button>
+            )}
             <p className="mt-2 text-center text-xs text-gravel">Seats are held for 10 minutes while you pay.</p>
           </div>
         </form>

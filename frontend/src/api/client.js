@@ -2,7 +2,8 @@ import axios from 'axios'
 
 const api = axios.create({
   baseURL: `${import.meta.env.VITE_API_URL || ''}/api`,
-  timeout: 15000,
+  // the free backend sleeps when idle and takes about a minute to wake up
+  timeout: 90000,
 })
 
 api.interceptors.request.use((config) => {
