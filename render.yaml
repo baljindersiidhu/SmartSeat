@@ -10,7 +10,7 @@ services:
     name: smartseat-api
     runtime: docker
     plan: free
-    region: singapore
+    region: ohio  # same region as the Neon database
     dockerContext: ./backend
     dockerfilePath: ./backend/Dockerfile
     healthCheckPath: /api/stops
