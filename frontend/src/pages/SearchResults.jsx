@@ -227,7 +227,7 @@ function TripCard({ r, passengers }) {
   const link = `/trip/${r.tripId}?from=${r.fromStop.id}&to=${r.toStop.id}&passengers=${passengers}`
   const pct = Math.round((r.availableSeats / r.totalSeats) * 100)
   return (
-    <div className={`overflow-hidden rounded-2xl border border-kerb bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-sign/30 hover:shadow-[0_20px_40px_-22px_rgba(10,67,41,0.45)] ${soldOut ? 'opacity-60' : ''}`}>
+    <div className={`relative overflow-hidden rounded-2xl border border-kerb bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-sign/30 hover:shadow-[0_20px_40px_-22px_rgba(10,67,41,0.45)] ${soldOut ? 'opacity-60' : 'cursor-pointer'}`}>
       <div className="grid gap-5 p-5 md:grid-cols-[170px_1fr_auto] md:items-center">
         <div className="flex items-center gap-4 md:block">
           <div className="relative w-36 shrink-0 overflow-hidden rounded-xl md:w-full">
@@ -289,7 +289,8 @@ function TripCard({ r, passengers }) {
           {soldOut ? (
             <span className="btn-ghost pointer-events-none">Full</span>
           ) : (
-            <Link to={link} className="btn-primary px-5">Select seats</Link>
+            // the link's ::after covers the whole card, so clicking anywhere on the bus opens it
+            <Link to={link} className="btn-primary px-5 after:absolute after:inset-0 after:content-['']">Select seats</Link>
           )}
         </div>
       </div>
