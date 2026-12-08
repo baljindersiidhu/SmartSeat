@@ -70,15 +70,7 @@ function Footer({ user }) {
       <div className="border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-white/55 sm:flex-row sm:justify-between sm:px-6">
           <p>© {new Date().getFullYear()} SmartSeat. Built with React and Spring Boot.</p>
-          <p>
-            Photos from Unsplash by{' '}
-            {[...Object.values(photos), ...busPhotoCredits].map((p, i, a) => (
-              <span key={p.credit}>
-                <a href={p.href} target="_blank" rel="noreferrer" className="underline hover:text-white">{p.credit}</a>
-                {i < a.length - 1 ? ', ' : ''}
-              </span>
-            ))}
-          </p>
+        
         </div>
       </div>
     </footer>
