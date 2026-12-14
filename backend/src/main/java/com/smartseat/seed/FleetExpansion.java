@@ -4,6 +4,7 @@ import com.smartseat.bus.Bus;
 import com.smartseat.bus.BusRepository;
 import com.smartseat.bus.BusService;
 import com.smartseat.bus.BusType;
+import com.smartseat.bus.Seat;
 import com.smartseat.route.Route;
 import com.smartseat.route.RouteRepository;
 import com.smartseat.route.RouteStop;
@@ -154,6 +155,32 @@ public class FleetExpansion {
         }
         if (routes > 0 || buses > 0) {
             log.info("Fleet expansion: added {} return routes and {} daily services", routes, buses);
+        }
+        addBackBenches(operators.values());
+    }
+
+    /**
+     * Demo coaches with 36 or more seats get a five-seat back row: one extra seat in the aisle of the last row.
+     * Existing seats and bookings are left as they are. The 32-seat premium Volvo keeps its four-seat rear.
+     */
+    private void addBackBenches(Collection<User> operators) {
+        Set<Long> demoOperators = new HashSet<>();
+        operators.forEach(u -> demoOperators.add(u.getId()));
+        userRepository.findByEmailIgnoreCase("majha@smartseat.in").ifPresent(u -> demoOperators.add(u.getId()));
+        int added = 0;
+        for (Bus bus : busRepository.findAll()) {
+            List<Seat> seats = bus.getSeats();
+            if (!demoOperators.contains(bus.getOperator().getId()) || seats.size() < 36 || seats.size() % 4 != 0
+                    || seats.stream().anyMatch(s -> s.getColumnIndex() == BusService.BACK_MIDDLE_COLUMN)) {
+                continue;
+            }
+            int lastRow = seats.stream().mapToInt(Seat::getRowIndex).max().orElse(0);
+            seats.add(BusService.seat(bus, seats.size() + 1, lastRow, BusService.BACK_MIDDLE_COLUMN));
+            busRepository.save(bus);
+            added++;
+        }
+        if (added > 0) {
+            log.info("Added a five-seat back row to {} buses", added);
         }
     }
 

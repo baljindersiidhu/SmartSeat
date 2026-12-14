@@ -78,15 +78,29 @@ public class BusService {
         return bus;
     }
 
-    /** Seats are numbered 1..N row by row in a 2 + 2 layout. */
+    /** Column index of the middle seat in a five-seat back row (it sits where the aisle is). */
+    public static final int BACK_MIDDLE_COLUMN = 4;
+
+    /**
+     * Seats are numbered 1..N row by row in a 2 + 2 layout. When N leaves one over (N = 4k + 1), the last row is a
+     * five-seat back bench, as on most Indian coaches: the extra seat fills the aisle.
+     */
     public static void generateSeats(Bus bus, int totalSeats) {
-        for (int i = 0; i < totalSeats; i++) {
-            bus.getSeats().add(Seat.builder()
-                    .bus(bus)
-                    .seatNumber(String.valueOf(i + 1))
-                    .rowIndex(i / SEATS_PER_ROW)
-                    .columnIndex(i % SEATS_PER_ROW)
-                    .build());
+        boolean backBench = totalSeats >= 5 && totalSeats % SEATS_PER_ROW == 1;
+        int regular = backBench ? totalSeats - 5 : totalSeats;
+        for (int i = 0; i < regular; i++) {
+            bus.getSeats().add(seat(bus, i + 1, i / SEATS_PER_ROW, i % SEATS_PER_ROW));
         }
+        if (backBench) {
+            int row = regular / SEATS_PER_ROW;
+            int[] columns = {0, 1, BACK_MIDDLE_COLUMN, 2, 3}; // left to right
+            for (int j = 0; j < 5; j++) {
+                bus.getSeats().add(seat(bus, regular + j + 1, row, columns[j]));
+            }
+        }
+    }
+
+    public static Seat seat(Bus bus, int number, int row, int column) {
+        return Seat.builder().bus(bus).seatNumber(String.valueOf(number)).rowIndex(row).columnIndex(column).build();
     }
 }
