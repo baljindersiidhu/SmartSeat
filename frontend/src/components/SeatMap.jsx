@@ -84,7 +84,7 @@ export default function SeatMap({ map, selected, planSeatIds = new Set(), onTogg
           {/* seat rows, with a window pane beside each row */}
           <div className="mt-4 space-y-1.5">
             {rows.map((row, r) => (
-              <div key={r} className="grid grid-cols-[4px_1fr_1fr_0.8fr_1fr_1fr_4px] items-start gap-x-2.5">
+              <div key={r} className="grid grid-cols-[4px_1fr_1fr_1fr_1fr_1fr_4px] items-start gap-x-2.5">
                 <span className="mt-1 h-7 rounded-full bg-gradient-to-b from-[#BFE3EE] to-[#9FD0E0]" aria-hidden="true" />
                 {[0, 1, 4, 2, 3].map((col, ci) =>
                   col === 4 && !row?.[4] ? (
