@@ -19,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class TripService {
+    private final Clock clock;
 
     private final TripRepository tripRepository;
     private final RouteRepository routeRepository;
@@ -51,7 +53,7 @@ public class TripService {
         List<Trip> trips = tripRepository.findScheduled(routes.stream().map(Route::getId).toList(),
                 date.minusDays(1).atStartOfDay(), date.plusDays(1).atStartOfDay());
 
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
         List<Trip> matching = new ArrayList<>();
         for (Trip t : trips) {
             RouteStop from = t.getRoute().findStop(fromStopId);

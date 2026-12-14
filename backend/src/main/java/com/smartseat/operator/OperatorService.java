@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -27,6 +28,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class OperatorService {
+    private final Clock clock;
 
     private final UserRepository userRepository;
     private final BusRepository busRepository;
@@ -121,7 +123,7 @@ public class OperatorService {
         User operator = userRepository.findById(operatorId).orElseThrow(() -> ApiException.notFound("Operator"));
         List<Trip> trips = tripRepository.findByBusOperatorIdOrderByDepartureTimeDesc(operatorId);
         int buses = busRepository.findByOperatorIdOrderByCreatedAtDesc(operatorId).size();
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(clock);
 
         List<Long> tripIds = trips.stream().map(Trip::getId).toList();
         List<BookingLeg> allLegs = tripIds.isEmpty() ? List.of() : legRepository.findConfirmedLegsForTrips(tripIds);
@@ -161,8 +163,8 @@ public class OperatorService {
         }
 
         // revenue per day for the last 14 days, by confirmation date
-        ZoneId zone = ZoneId.systemDefault();
-        LocalDate today = LocalDate.now();
+        ZoneId zone = clock.getZone();
+        LocalDate today = LocalDate.now(clock);
         Map<LocalDate, BigDecimal> revByDay = new TreeMap<>();
         Map<LocalDate, Set<Long>> bookingsByDay = new HashMap<>();
         for (int i = 13; i >= 0; i--) {

@@ -28,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.security.SecureRandom;
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
@@ -38,6 +39,7 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class BookingService {
+    private final Clock clock;
 
     private static final Logger log = LoggerFactory.getLogger(BookingService.class);
     private static final String PNR_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -71,7 +73,7 @@ public class BookingService {
         int[] range = tripService.resolveRange(trip, req.fromStopId(), req.toStopId());
         int fromSeq = range[0];
         int toSeq = range[1];
-        if (!trip.timeAt(fromSeq).isAfter(LocalDateTime.now())) {
+        if (!trip.timeAt(fromSeq).isAfter(LocalDateTime.now(clock))) {
             throw ApiException.badRequest("The bus has already left this stop");
         }
 
@@ -198,7 +200,7 @@ public class BookingService {
         if (booking.getStatus() != BookingStatus.CONFIRMED && booking.getStatus() != BookingStatus.HELD) {
             throw ApiException.badRequest("Only active bookings can be cancelled");
         }
-        if (!booking.getTrip().timeAt(booking.getFromSeq()).isAfter(LocalDateTime.now().plusHours(1))) {
+        if (!booking.getTrip().timeAt(booking.getFromSeq()).isAfter(LocalDateTime.now(clock).plusHours(1))) {
             throw ApiException.badRequest("Bookings can be cancelled up to 1 hour before boarding");
         }
         boolean wasPaid = booking.getStatus() == BookingStatus.CONFIRMED;
