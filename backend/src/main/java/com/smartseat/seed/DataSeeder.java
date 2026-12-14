@@ -66,7 +66,11 @@ public class DataSeeder implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (!enabled || userRepository.count() > 0) {
+        if (!enabled) {
+            return;
+        }
+        if (userRepository.count() > 0) {
+            refreshDemoPhotos();
             return;
         }
         log.info("Seeding demo data...");
@@ -246,6 +250,11 @@ public class DataSeeder implements CommandLineRunner {
     private Bus bus(User operator, String name, String reg, BusType type, int seats, String amenities, int photoSet) {
         Bus bus = Bus.builder().operator(operator).name(name).registrationNumber(reg).busType(type).amenities(amenities).build();
         BusService.generateSeats(bus, seats);
+        addDemoPhotos(bus, type, photoSet);
+        return busRepository.save(bus);
+    }
+
+    private void addDemoPhotos(Bus bus, BusType type, int photoSet) {
         String[][] exteriors = type == BusType.NON_AC_SEATER ? ORDINARY_EXTERIORS : VOLVO_EXTERIORS;
         String[] ext = exteriors[photoSet % exteriors.length];
         bus.getPhotos().add(BusPhoto.builder().bus(bus).kind(BusPhoto.Kind.EXTERIOR).externalUrl(ext[0])
@@ -255,7 +264,37 @@ public class DataSeeder implements CommandLineRunner {
             bus.getPhotos().add(BusPhoto.builder().bus(bus).kind(BusPhoto.Kind.INTERIOR).externalUrl(in[0])
                     .caption(in[1]).credit(in[2]).sortOrder(i).build());
         }
-        return busRepository.save(bus);
+    }
+
+    /**
+     * An existing database keeps the photos it was seeded with. On startup, buses that only have demo photos
+     * (no uploads) get the current demo set. Photos an operator uploaded are never touched.
+     */
+    private void refreshDemoPhotos() {
+        Set<String> current = new HashSet<>();
+        for (String[][] set : new String[][][]{VOLVO_EXTERIORS, ORDINARY_EXTERIORS, INTERIORS}) {
+            for (String[] p : set) {
+                current.add(p[0]);
+            }
+        }
+        List<Bus> buses = new ArrayList<>(busRepository.findAll());
+        buses.sort(Comparator.comparing(Bus::getId));
+        int updated = 0;
+        for (int i = 0; i < buses.size(); i++) {
+            Bus bus = buses.get(i);
+            List<BusPhoto> photos = bus.getPhotos();
+            boolean onlyDemo = !photos.isEmpty() && photos.stream().allMatch(p -> p.getFileName() == null && p.getExternalUrl() != null);
+            boolean outdated = photos.stream().anyMatch(p -> !current.contains(p.getExternalUrl()));
+            if (onlyDemo && outdated) {
+                photos.clear();
+                addDemoPhotos(bus, bus.getBusType(), i);
+                busRepository.save(bus);
+                updated++;
+            }
+        }
+        if (updated > 0) {
+            log.info("Updated demo photos on {} buses", updated);
+        }
     }
 
     private Trip trip(Route route, Bus bus, LocalDate day, LocalTime time, String farePerKm) {
