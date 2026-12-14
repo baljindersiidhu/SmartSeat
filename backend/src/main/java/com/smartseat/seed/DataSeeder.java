@@ -221,24 +221,33 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     /*
-     * Demo photos: free under the Unsplash License (https://unsplash.com/license), credited in the UI.
-     * Real operators upload their own photos from the Fleet tab.
+     * Demo photos: free under the Pexels License (https://www.pexels.com/license/) and the Unsplash License
+     * (https://unsplash.com/license), credited in the UI. Real operators upload their own photos from the Fleet tab.
      */
-    private static final String[][] EXTERIORS = {
-            {"https://images.unsplash.com/photo-1628363602988-4afea1b4d20e?auto=format&fit=crop&w=1200&q=70", "Coach at a roadside halt", "Bernd Dittrich"},
-            {"https://images.unsplash.com/photo-1631769061480-baac95ff4b29?auto=format&fit=crop&w=1200&q=70", "On the highway", "Nicholas Ng"},
+    private static final String PX = "?auto=compress&cs=tinysrgb&w=1200";
+    private static final String US = "?auto=format&fit=crop&w=1200&q=70";
+    /** Volvo coaches on Indian roads, for the Volvo and AC buses. */
+    private static final String[][] VOLVO_EXTERIORS = {
+            {"https://images.pexels.com/photos/29586609/pexels-photo-29586609.jpeg" + PX, "Volvo 9600 coach", "Auto Click India (Pexels)"},
+            {"https://images.pexels.com/photos/35362812/pexels-photo-35362812.jpeg" + PX, "Volvo coach on a city street", "Trishik Bose (Pexels)"},
+    };
+    /** Ordinary Indian state-style buses, for the non-AC express services. */
+    private static final String[][] ORDINARY_EXTERIORS = {
+            {"https://images.unsplash.com/photo-1570118054363-ff4d296962f5" + US, "On the highway", "Siddharth (Unsplash)"},
+            {"https://images.unsplash.com/photo-1567516211940-21cc7895b2c1" + US, "Through the hills", "Faris Mohammed (Unsplash)"},
     };
     private static final String[][] INTERIORS = {
-            {"https://images.unsplash.com/photo-1597388522438-8f99f4cf354b?auto=format&fit=crop&w=1200&q=70", "Reclining seats", "Al Soot"},
-            {"https://images.unsplash.com/photo-1753169117355-664920778aea?auto=format&fit=crop&w=1200&q=70", "Aisle, looking to the front", "Lucie Perrin"},
-            {"https://images.unsplash.com/photo-1636140936875-d2d23f677378?auto=format&fit=crop&w=1200&q=70", "Seat rows", "E (@wack8767)"},
-            {"https://images.unsplash.com/photo-1643095441227-eb3170c8aca4?auto=format&fit=crop&w=1200&q=70", "Window seats", "khanh ngo"},
+            {"https://images.pexels.com/photos/18029608/pexels-photo-18029608.jpeg" + PX, "Reclining seats", "Safi Erneste (Pexels)"},
+            {"https://images.pexels.com/photos/24738022/pexels-photo-24738022.jpeg" + PX, "Aisle, looking to the front", "Александр Лич (Pexels)"},
+            {"https://images.unsplash.com/photo-1597388522438-8f99f4cf354b" + US, "Seat rows", "Al Soot (Unsplash)"},
+            {"https://images.unsplash.com/photo-1643095441227-eb3170c8aca4" + US, "Window seats", "khanh ngo (Unsplash)"},
     };
 
     private Bus bus(User operator, String name, String reg, BusType type, int seats, String amenities, int photoSet) {
         Bus bus = Bus.builder().operator(operator).name(name).registrationNumber(reg).busType(type).amenities(amenities).build();
         BusService.generateSeats(bus, seats);
-        String[] ext = EXTERIORS[photoSet % EXTERIORS.length];
+        String[][] exteriors = type == BusType.NON_AC_SEATER ? ORDINARY_EXTERIORS : VOLVO_EXTERIORS;
+        String[] ext = exteriors[photoSet % exteriors.length];
         bus.getPhotos().add(BusPhoto.builder().bus(bus).kind(BusPhoto.Kind.EXTERIOR).externalUrl(ext[0])
                 .caption(ext[1]).credit(ext[2]).sortOrder(0).build());
         for (int i = 0; i < 2; i++) {

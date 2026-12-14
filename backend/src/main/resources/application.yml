@@ -54,8 +54,8 @@ app:
   seed:
     enabled: ${SEED_DATA:true}
   timetable:
-    # daily services are kept bookable this many days ahead (see TimetableRoller)
-    days-ahead: 7
+    # daily services are kept bookable this many days ahead (see TimetableRoller); 120 days is about 4 months
+    days-ahead: ${TIMETABLE_DAYS_AHEAD:120}
   mail:
     # false = emails are written to the log instead of being sent (handy in development)
     enabled: ${MAIL_ENABLED:false}

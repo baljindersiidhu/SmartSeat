@@ -39,11 +39,13 @@ export const photos = {
 
 /** Bus exterior and interior demo photos (seeded on the backend), credited in the footer and photo viewer. */
 export const busPhotoCredits = [
-  { credit: 'Bernd Dittrich', href: 'https://unsplash.com/photos/EYHOD15CmgY' },
-  { credit: 'Nicholas Ng', href: 'https://unsplash.com/photos/bXVkd4dDiNU' },
+  { credit: 'Auto Click India', href: 'https://www.pexels.com/photo/luxury-seabird-coach-bus-for-comfortable-travel-29586609/' },
+  { credit: 'Trishik Bose', href: 'https://www.pexels.com/photo/orange-odisha-government-bus-on-city-street-35362812/' },
+  { credit: 'Siddharth', href: 'https://unsplash.com/photos/ubxqlmH3bFk' },
+  { credit: 'Faris Mohammed', href: 'https://unsplash.com/photos/vNeB9rkPLQ4' },
+  { credit: 'Safi Erneste', href: 'https://www.pexels.com/photo/seats-in-bus-18029608/' },
+  { credit: 'Александр Лич', href: 'https://www.pexels.com/photo/seats-in-a-bus-24738022/' },
   { credit: 'Al Soot', href: 'https://unsplash.com/photos/HG_iTIL3V24' },
-  { credit: 'Lucie Perrin', href: 'https://unsplash.com/photos/OCGcyf7I3R4' },
-  { credit: 'E', href: 'https://unsplash.com/photos/fs7qyRuGOGw' },
   { credit: 'khanh ngo', href: 'https://unsplash.com/photos/1ijJXP5tDaw' },
 ]
 

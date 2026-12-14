@@ -107,7 +107,7 @@ function Lightbox({ photos, start, onClose }) {
           </button>
         ))}
       </div>
-      {p.credit && <p className="pb-4 text-center text-[11px] text-white/40">Photo: {p.credit} (Unsplash)</p>}
+      {p.credit && <p className="pb-4 text-center text-[11px] text-white/40">Photo: {p.credit}</p>}
     </div>,
     document.body,
   )
