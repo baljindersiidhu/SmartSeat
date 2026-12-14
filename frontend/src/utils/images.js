@@ -29,6 +29,27 @@ export const photos = {
     credit: 'Maninder Sidhu',
     href: 'https://unsplash.com/photos/pQIj3ZDic_M',
   },
+  jallianwala: {
+    id: 'photo-1644406733884-f90d90af8bc8',
+    alt: 'Jallianwala Bagh memorial in Amritsar',
+    credit: 'Anjali Lokhande',
+    href: 'https://unsplash.com/photos/xgfevlOEh0Q',
+  },
+  // Wikimedia Commons photos (CC BY-SA 4.0), served at the requested width through Special:FilePath
+  bathinda: {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Qila_Mubarak_In_2015.jpg',
+    alt: 'Qila Mubarak fort in Bathinda',
+    credit: 'Nitin544',
+    license: 'CC BY-SA 4.0',
+    href: 'https://commons.wikimedia.org/wiki/File:Qila_Mubarak_In_2015.jpg',
+  },
+  pathankot: {
+    url: 'https://commons.wikimedia.org/wiki/Special:FilePath/Ranjit_sagar_dam_lake.jpg',
+    alt: 'Ranjit Sagar lake near Pathankot',
+    credit: 'Raghbirkhanna',
+    license: 'CC BY-SA 4.0',
+    href: 'https://commons.wikimedia.org/wiki/File:Ranjit_sagar_dam_lake.jpg',
+  },
   delhiRoad: {
     id: 'photo-1592639296346-560c37a0f711',
     alt: 'Auto rickshaws on a wide avenue in New Delhi',
@@ -49,7 +70,7 @@ export const busPhotoCredits = [
   { credit: 'khanh ngo', href: 'https://unsplash.com/photos/1ijJXP5tDaw' },
 ]
 
-export const photoUrl = (key, w) => unsplash(photos[key].id, w)
+export const photoUrl = (key, w = 1200) => (photos[key].url ? `${photos[key].url}?width=${w}` : unsplash(photos[key].id, w))
 
 const cityPhoto = {
   Amritsar: 'amritsar',
@@ -59,6 +80,8 @@ const cityPhoto = {
   Panipat: 'delhiRoad',
   Karnal: 'delhiRoad',
   Ambala: 'delhiRoad',
+  Bathinda: 'bathinda',
+  Pathankot: 'pathankot',
 }
 
 /** Best photo for a city; Punjab farmland for everywhere else on the network. */

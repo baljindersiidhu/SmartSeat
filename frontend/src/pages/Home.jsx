@@ -6,14 +6,15 @@ import HighwayScene from '../components/art/HighwayScene'
 import BusArt from '../components/art/BusArt'
 import { SearchArt, SeatArt, TicketArt } from '../components/art/SpotArt'
 import Photo from '../components/Photo'
+import { photos } from '../utils/images'
 import DepartureBoard from '../components/DepartureBoard'
 import { Reveal, useInView } from '../components/motion'
 
 const popular = [
-  { from: 'CHD', to: 'ASR', title: 'Chandigarh to Amritsar', photo: 'amritsar', fare: 720, time: '5h 15m', note: 'Three departures a day via Ludhiana and Jalandhar' },
-  { from: 'DEL', to: 'ASR', title: 'Delhi to Amritsar', photo: 'delhi', fare: 1350, time: '8h 40m', note: 'Overnight Volvos at 21:30 and 22:45' },
-  { from: 'CHD', to: 'PTK', title: 'Chandigarh to Pathankot', photo: 'chandigarh', fare: 735, time: '5h 25m', note: 'Through Ropar, Hoshiarpur and Mukerian' },
-  { from: 'CHD', to: 'BTI', title: 'Chandigarh to Bathinda', photo: 'punjab', fare: 690, time: '4h 30m', note: 'Via Patiala, Sangrur and Barnala' },
+  { from: 'CHD', to: 'ASR', title: 'Chandigarh to Amritsar', photo: 'amritsar', fare: 576, time: '5h 15m', note: 'Six departures a day via Ludhiana and Jalandhar' },
+  { from: 'DEL', to: 'ASR', title: 'Delhi to Amritsar', photo: 'jallianwala', fare: 765, time: '8h 40m', note: 'Day buses and overnight Volvos, six a day' },
+  { from: 'CHD', to: 'PTK', title: 'Chandigarh to Pathankot', photo: 'pathankot', fare: 417, time: '5h 25m', note: 'Through Ropar, Hoshiarpur and Mukerian' },
+  { from: 'CHD', to: 'BTI', title: 'Chandigarh to Bathinda', photo: 'bathinda', fare: 391, time: '4h 30m', note: 'Via Patiala, Sangrur and Barnala' },
 ]
 
 const perks = [
@@ -99,6 +100,11 @@ export default function Home() {
               <span className="absolute right-4 top-4 -translate-y-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-sign opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                 See buses
               </span>
+              {photos[r.photo]?.credit && (
+                <span className="absolute left-4 top-4 rounded bg-black/30 px-1.5 py-0.5 text-[10px] text-white/70">
+                  Photo: {photos[r.photo].credit}{photos[r.photo].license ? `, ${photos[r.photo].license}` : ''}
+                </span>
+              )}
               <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                 <p className={`type-sign font-bold leading-tight ${i === 0 ? 'text-3xl' : 'text-xl'}`}>{r.title}</p>
                 <p className="mt-1 text-sm text-white/80">{r.note}</p>
