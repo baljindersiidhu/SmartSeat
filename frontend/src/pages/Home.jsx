@@ -91,6 +91,7 @@ export default function Home() {
             <Reveal
               as="button"
               key={r.title}
+              title={photos[r.photo]?.license ? `Photo: ${photos[r.photo].credit}, ${photos[r.photo].license}` : undefined}
               delay={i * 110}
               onClick={() => go(r)}
               className={`group relative overflow-hidden rounded-2xl text-left shadow-[0_20px_40px_-28px_rgba(10,67,41,0.6)] transition-shadow duration-500 hover:shadow-[0_30px_60px_-24px_rgba(10,67,41,0.65)] ${i === 0 ? 'min-h-[22rem] md:col-span-2 md:row-span-2' : i === 1 ? 'min-h-[13rem] md:col-span-2' : 'min-h-[13rem]'}`}
@@ -100,11 +101,6 @@ export default function Home() {
               <span className="absolute right-4 top-4 -translate-y-1 rounded-full bg-white px-3 py-1 text-xs font-semibold text-sign opacity-0 shadow-lg transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                 See buses
               </span>
-              {photos[r.photo]?.credit && (
-                <span className="absolute left-4 top-4 rounded bg-black/30 px-1.5 py-0.5 text-[10px] text-white/70">
-                  Photo: {photos[r.photo].credit}{photos[r.photo].license ? `, ${photos[r.photo].license}` : ''}
-                </span>
-              )}
               <div className="absolute inset-x-0 bottom-0 p-5 text-white">
                 <p className={`type-sign font-bold leading-tight ${i === 0 ? 'text-3xl' : 'text-xl'}`}>{r.title}</p>
                 <p className="mt-1 text-sm text-white/80">{r.note}</p>
