@@ -60,7 +60,7 @@ export default function SeatMap({ map, selected, planSeatIds = new Set(), onTogg
       </div>
 
       {/* the coach */}
-      <div className="mx-auto mt-6 w-full max-w-[400px]">
+      <div className="mx-auto mt-6 w-full max-w-[340px]">
         <div className="relative rounded-[2.75rem] border-[5px] border-[#C9D0CC] bg-gradient-to-b from-white to-[#FAFBFA] px-3 pb-6 pt-4 shadow-[inset_0_0_0_2px_#fff,0_24px_50px_-30px_rgba(34,39,46,0.45)]">
           {/* windshield */}
           <div className="mx-6 h-3 rounded-b-[50%] rounded-t-md bg-gradient-to-b from-[#9FD0E0] to-[#D6EEF5]" aria-hidden="true" />
@@ -82,13 +82,13 @@ export default function SeatMap({ map, selected, planSeatIds = new Set(), onTogg
           </div>
 
           {/* seat rows, with a window pane beside each row */}
-          <div className="mt-4 space-y-2">
+          <div className="mt-4 space-y-1.5">
             {rows.map((row, r) => (
-              <div key={r} className="grid grid-cols-[6px_1fr_1fr_0.7fr_1fr_1fr_6px] items-center gap-x-2">
-                <span className="h-9 rounded-full bg-gradient-to-b from-[#BFE3EE] to-[#9FD0E0]" aria-hidden="true" />
+              <div key={r} className="grid grid-cols-[4px_1fr_1fr_0.8fr_1fr_1fr_4px] items-start gap-x-2.5">
+                <span className="mt-1 h-7 rounded-full bg-gradient-to-b from-[#BFE3EE] to-[#9FD0E0]" aria-hidden="true" />
                 {[0, 1, null, 2, 3].map((col, ci) =>
                   col === null ? (
-                    <span key={ci} className="text-center text-[10px] font-medium text-kerb" aria-hidden="true">{r + 1}</span>
+                    <span key={ci} aria-hidden="true" />
                   ) : row?.[col] ? (
                     <Seat
                       key={ci}
@@ -108,7 +108,7 @@ export default function SeatMap({ map, selected, planSeatIds = new Set(), onTogg
                     <span key={ci} />
                   ),
                 )}
-                <span className="h-9 rounded-full bg-gradient-to-b from-[#BFE3EE] to-[#9FD0E0]" aria-hidden="true" />
+                <span className="mt-1 h-7 rounded-full bg-gradient-to-b from-[#BFE3EE] to-[#9FD0E0]" aria-hidden="true" />
               </div>
             ))}
           </div>
@@ -144,28 +144,26 @@ const palette = {
 
 function SeatShape({ state, number, cells, uid, className = '' }) {
   const c = palette[state]
-  const cellW = 28 / Math.max(cells.length, 1)
+  const cellW = 24 / Math.max(cells.length, 1)
   return (
-    <svg viewBox="0 0 40 46" className={className} aria-hidden="true">
+    <svg viewBox="0 0 36 34" className={className} aria-hidden="true">
       <defs>
-        <pattern id={`hatch${uid}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="6" height="6" fill="#FFF8E1" />
-          <rect width="3" height="6" fill="#FBE7A6" />
+        <pattern id={`hatch${uid}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <rect width="5" height="5" fill="#FFF8E1" />
+          <rect width="2.5" height="5" fill="#FBE7A6" />
         </pattern>
       </defs>
-      {/* armrests */}
-      <rect x="0.5" y="7" width="4" height="27" rx="2" fill={c.arm} />
-      <rect x="35.5" y="7" width="4" height="27" rx="2" fill={c.arm} />
-      {/* cushion */}
-      <rect x="5" y="2" width="30" height="31" rx="7" fill={state === 'partial' ? `url(#hatch${uid})` : c.cushion} stroke={c.stroke} strokeWidth="1.6" />
-      <rect x="9" y="5" width="22" height="4" rx="2" fill={state === 'selected' ? '#ffffff' : c.stroke} opacity="0.12" />
-      <text x="20" y="22.5" textAnchor="middle" fontSize="11" fontWeight="700" fill={c.text} fontFamily="Schibsted Grotesk Variable, sans-serif">
+      {/* chair seen from above, facing the front of the bus: armrests on the sides, backrest at the bottom */}
+      <rect x="1" y="9" width="5" height="18" rx="2.5" fill={c.arm} stroke={c.stroke} strokeWidth="1.4" />
+      <rect x="30" y="9" width="5" height="18" rx="2.5" fill={c.arm} stroke={c.stroke} strokeWidth="1.4" />
+      <rect x="6" y="2" width="24" height="23" rx="5" fill={state === 'partial' ? `url(#hatch${uid})` : c.cushion} stroke={c.stroke} strokeWidth="1.4" />
+      <text x="18" y="17" textAnchor="middle" fontSize="9" fontWeight="700" fill={c.text} fontFamily="Schibsted Grotesk Variable, sans-serif">
         {number}
       </text>
-      {/* backrest = route strip */}
-      <rect x="5" y="35" width="30" height="10" rx="3" fill={state === 'selected' ? '#0A4329' : '#F1F3F2'} stroke={c.stroke} strokeOpacity="0.35" />
+      {/* backrest doubles as the route strip: one cell per segment */}
+      <rect x="5" y="26" width="26" height="7" rx="2.5" fill={state === 'selected' ? '#0A4329' : '#F1F3F2'} stroke={c.stroke} strokeWidth="1.2" />
       {cells.map((cell, i) => (
-        <rect key={i} x={6 + i * cellW + 0.4} y="37" width={cellW - 0.8} height="6" rx="1" fill={cell} />
+        <rect key={i} x={6 + i * cellW + 0.3} y="28" width={cellW - 0.6} height="3" rx="0.8" fill={cell} />
       ))}
     </svg>
   )
@@ -220,6 +218,11 @@ function Seat({ seat, selected, inPlan, onToggle, segCount, fromSeq, toSeq, citi
         } ${selected ? 'seat-pop' : ''}`}
       >
         <SeatShape state={state} number={seat.seatNumber} cells={cells} uid={uid} className="w-full drop-shadow-[0_2px_2px_rgba(34,39,46,0.08)]" />
+        <span className={`mt-0.5 block text-center text-[10px] leading-tight ${
+          state === 'booked' ? 'text-gravel/70' : state === 'partial' ? 'text-[#B7860B]' : state === 'selected' ? 'font-semibold text-sign' : 'text-gravel'
+        }`}>
+          {state === 'booked' ? 'Sold' : state === 'partial' ? 'Part' : money(fare)}
+        </span>
         {selected && (
           <span className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-milestone text-asphalt ring-2 ring-white">
             <Check size={10} strokeWidth={3.5} />
@@ -267,7 +270,7 @@ function LegendItem({ state, label }) {
   const cells = state === 'booked' ? ['#22272E', '#22272E', '#22272E'] : state === 'partial' ? ['#22272E', '#0F5E3C', '#0F5E3C'] : state === 'selected' ? ['#F2C230', '#F2C230', '#F2C230'] : ['#0F5E3C', '#0F5E3C', '#0F5E3C']
   return (
     <li className="flex items-center gap-1.5">
-      <SeatShape state={state} number="" cells={cells} uid={uid} className="h-6 w-5" />
+      <SeatShape state={state} number="" cells={cells} uid={uid} className="h-5 w-5" />
       {label}
     </li>
   )
