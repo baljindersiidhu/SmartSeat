@@ -56,6 +56,7 @@ public class DataSeeder implements CommandLineRunner {
     private final BookingRepository bookingRepository;
     private final PasswordEncoder passwordEncoder;
     private final FareCalculator fareCalculator;
+    private final FleetExpansion fleetExpansion;
 
     @Value("${app.seed.enabled}")
     private boolean enabled;
@@ -71,6 +72,7 @@ public class DataSeeder implements CommandLineRunner {
         }
         if (userRepository.count() > 0) {
             refreshDemoPhotos();
+            fleetExpansion.apply();
             return;
         }
         log.info("Seeding demo data...");
@@ -189,6 +191,7 @@ public class DataSeeder implements CommandLineRunner {
             book(full, fullSeats.get(i), 2, 5, rider(riders, passenger, i), 1 + (i % 9));
         }
 
+        fleetExpansion.apply();
         log.info("Demo data ready: {} stops, {} routes, {} trips, {} bookings", stopRepository.count(),
                 routeRepository.count(), tripRepository.count(), bookingRepository.count());
         log.info("Logins: admin@smartseat.in/admin123, operator@smartseat.in/operator123, passenger@smartseat.in/passenger123");
@@ -254,7 +257,7 @@ public class DataSeeder implements CommandLineRunner {
         return busRepository.save(bus);
     }
 
-    private void addDemoPhotos(Bus bus, BusType type, int photoSet) {
+    static void addDemoPhotos(Bus bus, BusType type, int photoSet) {
         String[][] exteriors = type == BusType.NON_AC_SEATER ? ORDINARY_EXTERIORS : VOLVO_EXTERIORS;
         String[] ext = exteriors[photoSet % exteriors.length];
         bus.getPhotos().add(BusPhoto.builder().bus(bus).kind(BusPhoto.Kind.EXTERIOR).externalUrl(ext[0])

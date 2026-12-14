@@ -10,6 +10,8 @@ public interface RouteRepository extends JpaRepository<Route, Long> {
 
     boolean existsByNameIgnoreCase(String name);
 
+    java.util.Optional<Route> findByNameIgnoreCase(String name);
+
     List<Route> findAllByOrderByNameAsc();
 
     /** Routes on which `from` comes before `to`. */
